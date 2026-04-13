@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TK Admin Panel</title>
+<style>
+  :root{--bg:#050a12;--bg2:#0a1220;--bg3:#0f1a2e;--cyan:#00f5ff;--text:#e8f4f8;--muted:#7a9bb5;--border:rgba(0,245,255,0.12);--danger:#ff4d6d;--success:#00e096;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;}
+  /* Login */
+  #login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem;}
+  .login-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2.5rem;width:100%;max-width:360px;}
+  .login-logo{font-size:2rem;font-weight:800;color:var(--cyan);letter-spacing:-1px;margin-bottom:.3rem;}
+  .login-sub{color:var(--muted);font-size:.85rem;margin-bottom:2rem;}
+  label{display:block;font-size:.72rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.4rem;}
+  input[type=password],input[type=text]{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:.75rem 1rem;border-radius:8px;font-size:.95rem;outline:none;transition:border-color .2s;}
+  input:focus{border-color:var(--cyan);}
+  .btn{width:100%;padding:.85rem;background:var(--cyan);color:#050a12;font-weight:700;font-size:.875rem;border:none;border-radius:8px;cursor:pointer;margin-top:1.2rem;transition:opacity .2s;}
+  .btn:hover{opacity:.85;}
+  .login-err{color:var(--danger);font-size:.82rem;margin-top:.8rem;display:none;}
+  /* Dashboard */
+  #dashboard{display:none;}
+  .topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;}
+  .topbar-logo{font-size:1.25rem;font-weight:800;color:var(--cyan);}
+  .topbar-right{display:flex;align-items:center;gap:1rem;}
+  .logout-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:.4rem .9rem;border-radius:6px;cursor:pointer;font-size:.8rem;transition:all .2s;}
+  .logout-btn:hover{border-color:var(--danger);color:var(--danger);}
+  .main{padding:2rem;max-width:1100px;margin:0 auto;}
+  /* Stats */
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem;}
+  .stat-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.4rem;}
+  .stat-box .num{font-size:2.2rem;font-weight:800;color:var(--cyan);}
+  .stat-box .lbl{font-size:.75rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:.2rem;}
+  /* Controls */
+  .controls{display:flex;gap:.8rem;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center;}
+  .search-box{flex:1;min-width:200px;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:.6rem 1rem;border-radius:8px;font-size:.875rem;outline:none;}
+  .search-box:focus{border-color:var(--cyan);}
+  .filter-btn{background:var(--bg2);border:1px solid var(--border);color:var(--muted);padding:.6rem 1rem;border-radius:8px;cursor:pointer;font-size:.8rem;transition:all .2s;}
+  .filter-btn.active,.filter-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+  .refresh-btn{background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.25);color:var(--cyan);padding:.6rem 1rem;border-radius:8px;cursor:pointer;font-size:.8rem;}
+  /* Messages */
+  .msg-list{display:flex;flex-direction:column;gap:.8rem;}
+  .msg-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.5rem;cursor:pointer;transition:border-color .2s;}
+  .msg-card:hover{border-color:rgba(0,245,255,.3);}
+  .msg-card.unread{border-left:3px solid var(--cyan);}
+  .msg-card.expanded{border-color:var(--cyan);}
+  .msg-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+  .msg-name{font-weight:600;font-size:.95rem;}
+  .msg-email{color:var(--muted);font-size:.82rem;margin-top:.15rem;}
+  .msg-subject{font-size:.85rem;color:var(--text);margin-top:.5rem;opacity:.8;}
+  .msg-date{font-size:.72rem;color:var(--muted);white-space:nowrap;}
+  .unread-dot{width:8px;height:8px;background:var(--cyan);border-radius:50%;flex-shrink:0;}
+  .msg-body-full{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);display:none;}
+  .msg-body-full p{font-size:.9rem;color:var(--muted);line-height:1.7;white-space:pre-wrap;}
+  .msg-actions{display:flex;gap:.6rem;margin-top:1rem;}
+  .act-btn{padding:.4rem .9rem;border-radius:6px;font-size:.75rem;font-weight:600;cursor:pointer;border:1px solid;}
+  .act-read{background:rgba(0,245,255,.08);border-color:rgba(0,245,255,.25);color:var(--cyan);}
+  .act-delete{background:rgba(255,77,109,.08);border-color:rgba(255,77,109,.25);color:var(--danger);}
+  .act-reply{background:rgba(0,224,150,.08);border-color:rgba(0,224,150,.25);color:var(--success);}
+  .empty{text-align:center;padding:4rem;color:var(--muted);}
+  .empty .icon{font-size:3rem;margin-bottom:1rem;}
+  .toast{position:fixed;bottom:2rem;right:2rem;background:var(--bg3);border:1px solid var(--cyan);color:var(--text);padding:.8rem 1.4rem;border-radius:8px;font-size:.85rem;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;z-index:999;}
+  .toast.show{opacity:1;transform:translateY(0);}
+  @media(max-width:600px){
+    .stats-grid{grid-template-columns:1fr 1fr;}
+    .main{padding:1rem;}
+    .topbar{padding:.8rem 1rem;}
+  }
+</style>
+</head>
+<body>
+ 
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">TK.</div>
+    <p class="login-sub">Portfolio Admin Panel</p>
+    <label for="pwd">Admin Password</label>
+    <input type="password" id="pwd" placeholder="Enter password..." onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn" onclick="doLogin()">Login →</button>
+    <p class="login-err" id="login-err">❌ Wrong password. Try again.</p>
+  </div>
+</div>
+ 
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="topbar">
+    <div class="topbar-logo">TK Admin <span style="color:var(--muted);font-size:.75rem;font-weight:400;">Portfolio</span></div>
+    <div class="topbar-right">
+      <span id="topbar-status" style="font-size:.8rem;color:var(--muted);"></span>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="stats-grid">
+      <div class="stat-box"><div class="num" id="s-total">—</div><div class="lbl">Total Messages</div></div>
+      <div class="stat-box"><div class="num" id="s-unread" style="color:#00f5ff">—</div><div class="lbl">Unread</div></div>
+      <div class="stat-box"><div class="num" id="s-today">—</div><div class="lbl">Today</div></div>
+    </div>
+    <div class="controls">
+      <input class="search-box" id="search-input" type="text" placeholder="Search messages..." oninput="filterMessages()">
+      <button class="filter-btn active" id="btn-all" onclick="setFilter('all')">All</button>
+      <button class="filter-btn" id="btn-unread" onclick="setFilter('unread')">Unread</button>
+      <button class="refresh-btn" onclick="loadData()">⟳ Refresh</button>
+    </div>
+    <div class="msg-list" id="msg-list"></div>
+  </div>
+</div>
+ 
+<div class="toast" id="toast"></div>
+ 
+<script>
+let adminPwd = '';
+let allMessages = [];
+let currentFilter = 'all';
+ 
+async function doLogin(){
+  const pwd = document.getElementById('pwd').value.trim();
+  if(!pwd) return;
+  const res = await fetch('/api/admin/stats', {headers:{'x-admin-password':pwd}});
+  if(res.ok){
+    adminPwd = pwd;
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('dashboard').style.display='block';
+    loadData();
+  } else {
+    document.getElementById('login-err').style.display='block';
+    document.getElementById('pwd').value='';
+  }
+}
+ 
+function doLogout(){
+  adminPwd=''; allMessages=[];
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('pwd').value='';
+  document.getElementById('login-err').style.display='none';
+}
+ 
+async function loadData(){
+  try {
+    const [statsRes, msgRes] = await Promise.all([
+      fetch('/api/admin/stats',    {headers:{'x-admin-password':adminPwd}}),
+      fetch('/api/admin/messages', {headers:{'x-admin-password':adminPwd}})
+    ]);
+    const stats = await statsRes.json();
+    const msgs  = await msgRes.json();
+    document.getElementById('s-total').textContent  = stats.data.total;
+    document.getElementById('s-unread').textContent = stats.data.unread;
+    document.getElementById('s-today').textContent  = stats.data.todayCount;
+    document.getElementById('topbar-status').textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+    allMessages = msgs.data || [];
+    renderMessages();
+  } catch(e){ showToast('Failed to load data.'); }
+}
+ 
+function setFilter(f){
+  currentFilter = f;
+  document.getElementById('btn-all').classList.toggle('active', f==='all');
+  document.getElementById('btn-unread').classList.toggle('active', f==='unread');
+  renderMessages();
+}
+ 
+function filterMessages(){
+  renderMessages();
+}
+ 
+function renderMessages(){
+  const q = document.getElementById('search-input').value.toLowerCase();
+  let msgs = allMessages;
+  if(currentFilter === 'unread') msgs = msgs.filter(m=>!m.read);
+  if(q) msgs = msgs.filter(m=>
+    m.name.toLowerCase().includes(q)||
+    m.email.toLowerCase().includes(q)||
+    m.subject.toLowerCase().includes(q)||
+    m.message.toLowerCase().includes(q)
+  );
+  const list = document.getElementById('msg-list');
+  if(!msgs.length){
+    list.innerHTML=`<div class="empty"><div class="icon">📭</div><p>No messages found.</p></div>`;
+    return;
+  }
+  list.innerHTML = msgs.map(m=>`
+    <div class="msg-card ${m.read?'':'unread'}" id="card-${m.id}" onclick="toggleExpand('${m.id}')">
+      <div class="msg-top">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:.6rem">
+            ${!m.read?'<div class="unread-dot"></div>':''}
+            <span class="msg-name">${esc(m.name)}</span>
+          </div>
+          <div class="msg-email">${esc(m.email)}</div>
+          <div class="msg-subject">📌 ${esc(m.subject)}</div>
+        </div>
+        <div class="msg-date">${new Date(m.createdAt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</div>
+      </div>
+      <div class="msg-body-full" id="body-${m.id}">
+        <p>${esc(m.message)}</p>
+        <div class="msg-actions">
+          ${!m.read?`<button class="act-btn act-read" onclick="markRead('${m.id}',event)">✓ Mark Read</button>`:''}
+          <a href="mailto:${esc(m.email)}?subject=Re: ${esc(m.subject)}" class="act-btn act-reply" onclick="event.stopPropagation()">↩ Reply</a>
+          <button class="act-btn act-delete" onclick="deleteMsg('${m.id}',event)">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+ 
+function toggleExpand(id){
+  const body = document.getElementById('body-'+id);
+  const card = document.getElementById('card-'+id);
+  const open = body.style.display === 'block';
+  body.style.display = open ? 'none' : 'block';
+  card.classList.toggle('expanded', !open);
+}
+ 
+async function markRead(id, e){
+  e.stopPropagation();
+  await fetch(`/api/admin/messages/${id}/read`,{method:'PATCH',headers:{'x-admin-password':adminPwd}});
+  const m = allMessages.find(x=>x.id===id);
+  if(m) m.read = true;
+  renderMessages();
+  showToast('Marked as read ✓');
+}
+ 
+async function deleteMsg(id, e){
+  e.stopPropagation();
+  if(!confirm('Delete this message?')) return;
+  await fetch(`/api/admin/messages/${id}`,{method:'DELETE',headers:{'x-admin-password':adminPwd}});
+  allMessages = allMessages.filter(m=>m.id!==id);
+  renderMessages();
+  showToast('Message deleted.');
+  loadData();
+}
+ 
+function esc(str){ return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+ 
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>

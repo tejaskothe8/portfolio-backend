@@ -1,0 +1,22 @@
+# ============================================
+#  TEJAS PORTFOLIO — ENVIRONMENT VARIABLES
+#  Copy this file to .env and fill in values
+# ============================================
+
+# Server
+PORT=5000
+NODE_ENV=development
+
+# Your email credentials (Gmail recommended)
+# For Gmail: enable 2FA → create App Password
+EMAIL_USER=tejaskothe8@gmail.com
+EMAIL_PASS=your_gmail_app_password_here
+
+# Where contact form emails are sent
+EMAIL_TO=tejaskothe8@gmail.com
+
+# Admin panel password (change this!)
+ADMIN_PASSWORD=mahin1252007
+
+# Frontend URL (for CORS)
+FRONTEND_URL=http://localhost:3000
